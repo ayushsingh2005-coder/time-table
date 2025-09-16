@@ -1,0 +1,4 @@
+group_id,program,semester,enrolled_students,electives
+G1,B.Tech CSE,2,120,"DS;Algo;OS;DM;Lab"
+G2,B.Ed,1,30,"Teaching Practice;Assessment"
+G3,M.Ed,1,25,"Research;Curriculum"

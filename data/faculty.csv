@@ -1,0 +1,9 @@
+faculty_id,name,expertise,available_slots
+F1,Dr. A,Data Structures,"Mon 9-11;Tue 9-11;Wed 9-11"
+F2,Dr. B,Algorithms,"Mon 11-1;Tue 11-1;Wed 11-1;Thu 9-11"
+F3,Dr. C,Algorithms,"Thu 9-11;Fri 9-11"
+F4,Ms. D,Teaching Practice,"Mon 2-4;Tue 2-4;Wed 2-4"
+F5,Dr. E,Assessment,"Thu 11-1;Fri 11-1"
+F6,Lab Incharge,Lab,"Mon 4-6;Tue 4-6;Wed 4-6"
+F7,Dr. G,Mathematics,"Tue 9-11;Thu 2-4"
+F8,Dr. H,Curriculum,"Wed 11-1;Fri 2-4"

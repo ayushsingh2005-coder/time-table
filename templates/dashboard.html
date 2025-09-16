@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Timetable Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .dashboard-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+            margin-bottom: 30px;
+        }
+
+        .upload-section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .files-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .file-upload-card {
+            border: 2px dashed #e0e6ed;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+            background: #fafbfc;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .file-upload-card:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+            transform: translateY(-2px);
+        }
+
+        .file-upload-card.has-file {
+            border-color: #28a745;
+            background: #f8fff9;
+        }
+
+        .file-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+
+        .file-upload-card.has-file .file-icon {
+            color: #28a745;
+        }
+
+        .file-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .file-description {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .file-input {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .file-status {
+            font-size: 0.85rem;
+            padding: 5px 10px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        .status-waiting {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-uploaded {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(40, 167, 69, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .timetable-section {
+            margin-top: 40px;
+        }
+
+        .timetable-container {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            min-height: 200px;
+        }
+
+        .timetable-container.empty {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .timetable-table {
+            width: 100%;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+        }
+
+        .timetable-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .timetable-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 12px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .timetable-table td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+            vertical-align: middle;
+            font-size: 0.85rem;
+        }
+
+        .timetable-table tr:hover {
+            background: #f8f9ff;
+        }
+
+        .time-slot {
+            background: #f8f9fa !important;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .class-cell {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            margin: 2px;
+            padding: 8px !important;
+            transition: all 0.2s ease;
+        }
+
+        .class-cell:hover {
+            background: #e3f2fd !important;
+            transform: scale(1.02);
+        }
+
+        .subject-name {
+            font-weight: 600;
+            color: #2c3e50;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .faculty-name {
+            color: #7c3aed;
+            font-size: 0.75rem;
+            display: block;
+        }
+
+        .room-name {
+            color: #059669;
+            font-size: 0.75rem;
+            display: block;
+        }
+
+        .download-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px dashed #e0e6ed;
+            text-align: center;
+        }
+
+        .timetable-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .filter-controls {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-group label {
+            font-size: 0.9rem;
+            color: #495057;
+            font-weight: 500;
+        }
+
+        .filter-group select {
+            padding: 8px 12px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            background: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #6c757d;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .progress-indicator {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .requirements-info {
+            background: #e7f3ff;
+            border-left: 4px solid #0066cc;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .requirements-info h4 {
+            color: #0066cc;
+            margin-bottom: 15px;
+        }
+
+        .requirements-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .requirements-list li {
+            padding: 5px 0;
+            color: #555;
+        }
+
+        .requirements-list li i {
+            color: #0066cc;
+            margin-right: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .files-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .dashboard-card {
+                padding: 25px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 100%;
+                max-width: 300px;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-calendar-alt"></i> Smart Timetable Dashboard</h1>
+            <p>Upload your CSV files and generate optimized class schedules automatically</p>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="requirements-info">
+                <h4><i class="fas fa-info-circle"></i> CSV File Requirements</h4>
+                <ul class="requirements-list">
+                    <li><i class="fas fa-check"></i> All files must be in CSV format (.csv extension)</li>
+                    <li><i class="fas fa-check"></i> Each file should have proper headers in the first row</li>
+                    <li><i class="fas fa-check"></i> Data should be clean with no empty rows between records</li>
+                    <li><i class="fas fa-check"></i> Use consistent formatting across all files</li>
+                </ul>
+            </div>
+
+            <div class="upload-section">
+                <h2 class="section-title">
+                    <i class="fas fa-upload"></i>
+                    Upload Required Files
+                </h2>
+                
+                <form id="uploadForm" action="/upload" method="post" enctype="multipart/form-data">
+                    <div class="files-grid">
+                        <div class="file-upload-card" id="courses-card">
+                            <div class="file-icon">
+                                <i class="fas fa-book-open"></i>
+                            </div>
+                            <div class="file-title">Courses Data</div>
+                            <div class="file-description">
+                                Upload CSV containing course information including course codes, names, credits, and semester details.
+                                <br><strong>Example:</strong> Course_Code, Course_Name, Credits, Semester
+                            </div>
+                            <input type="file" name="courses" class="file-input" accept=".csv" required>
+                            <div class="file-status status-waiting">Waiting for file...</div>
+                        </div>
+
+                        <div class="file-upload-card" id="faculty-card">
+                            <div class="file-icon">
+                                <i class="fas fa-chalkboard-teacher"></i>
+                            </div>
+                            <div class="file-title">Faculty Data</div>
+                            <div class="file-description">
+                                Upload CSV with faculty information including names, departments, available time slots, and subjects they can teach.
+                                <br><strong>Example:</strong> Faculty_ID, Name, Department, Available_Days, Available_Hours
+                            </div>
+                            <input type="file" name="faculty" class="file-input" accept=".csv" required>
+                            <div class="file-status status-waiting">Waiting for file...</div>
+                        </div>
+
+                        <div class="file-upload-card" id="rooms-card">
+                            <div class="file-icon">
+                                <i class="fas fa-door-open"></i>
+                            </div>
+                            <div class="file-title">Rooms Data</div>
+                            <div class="file-description">
+                                Upload CSV containing classroom information including room numbers, capacity, type (lecture/lab), and available equipment.
+                                <br><strong>Example:</strong> Room_ID, Room_Name, Capacity, Type, Equipment
+                            </div>
+                            <input type="file" name="rooms" class="file-input" accept=".csv" required>
+                            <div class="file-status status-waiting">Waiting for file...</div>
+                        </div>
+
+                        <div class="file-upload-card" id="students-card">
+                            <div class="file-icon">
+                                <i class="fas fa-user-graduate"></i>
+                            </div>
+                            <div class="file-title">Students Data</div>
+                            <div class="file-description">
+                                Upload CSV with student enrollment data including student IDs, enrolled courses, batch information, and any constraints.
+                                <br><strong>Example:</strong> Student_ID, Name, Batch, Enrolled_Courses, Semester
+                            </div>
+                            <input type="file" name="students" class="file-input" accept=".csv" required>
+                            <div class="file-status status-waiting">Waiting for file...</div>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button type="submit" class="btn btn-primary" id="uploadBtn" disabled>
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            Upload All Files
+                        </button>
+                        <a href="/generate" class="btn btn-success" id="generateBtn" style="opacity: 0.6; pointer-events: none;">
+                            <i class="fas fa-cogs"></i>
+                            Generate Timetable
+                        </a>
+                    </div>
+                </form>
+
+                <div class="progress-indicator" id="progressIndicator">
+                    <div class="spinner"></div>
+                    <p>Processing your files...</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="timetable-section">
+                <h2 class="section-title">
+                    <i class="fas fa-table"></i>
+                    Generated Timetable
+                </h2>
+                
+                <div class="timetable-container" id="timetableContainer">
+                    <div class="empty-state">
+                        <i class="fas fa-calendar-plus"></i>
+                        <h3>No Timetable Generated Yet</h3>
+                        <p>Upload all required CSV files and click "Generate Timetable" to create your schedule</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // File upload handling
+        const fileInputs = document.querySelectorAll('.file-input');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const generateBtn = document.getElementById('generateBtn');
+        const progressIndicator = document.getElementById('progressIndicator');
+        let uploadedFiles = 0;
+
+        fileInputs.forEach(input => {
+            input.addEventListener('change', function() {
+                const card = this.closest('.file-upload-card');
+                const status = card.querySelector('.file-status');
+                
+                if (this.files.length > 0) {
+                    card.classList.add('has-file');
+                    status.textContent = `✓ ${this.files[0].name}`;
+                    status.className = 'file-status status-uploaded';
+                    uploadedFiles++;
+                } else {
+                    card.classList.remove('has-file');
+                    status.textContent = 'Waiting for file...';
+                    status.className = 'file-status status-waiting';
+                    uploadedFiles--;
+                }
+
+                // Enable upload button when all files are selected
+                if (uploadedFiles === 4) {
+                    uploadBtn.disabled = false;
+                } else {
+                    uploadBtn.disabled = true;
+                }
+            });
+        });
+
+        // Form submission
+        document.getElementById('uploadForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            progressIndicator.style.display = 'block';
+            uploadBtn.style.display = 'none';
+            
+            // Simulate upload process (replace with actual form submission)
+            setTimeout(() => {
+                progressIndicator.style.display = 'none';
+                uploadBtn.style.display = 'inline-flex';
+                generateBtn.style.opacity = '1';
+                generateBtn.style.pointerEvents = 'auto';
+                
+                alert('Files uploaded successfully! You can now generate the timetable.');
+            }, 3000);
+        });
+
+        // Generate timetable button
+        generateBtn.addEventListener('click', function(e) {
+            if (this.style.pointerEvents === 'none') {
+                e.preventDefault();
+                alert('Please upload all required files first.');
+            } else {
+                // Add loading state for generation
+                const originalText = this.innerHTML;
+                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating...';
+                this.style.pointerEvents = 'none';
+                
+                // Simulate generation process
+                setTimeout(() => {
+                    this.innerHTML = originalText;
+                    this.style.pointerEvents = 'auto';
+                    
+                    // Show generated timetable with actual table
+                    displayGeneratedTimetable();
+                }, 2000);
+            }
+        });
+
+        function displayGeneratedTimetable() {
+            const container = document.getElementById('timetableContainer');
+            container.classList.remove('empty');
+            
+            // Sample timetable data - replace with actual data from your backend
+            const sampleTimetable = {
+                'Monday': {
+                    '9:00-10:00': { subject: 'Data Structures', faculty: 'Dr. Smith', room: 'R101' },
+                    '10:00-11:00': { subject: 'Algorithms', faculty: 'Dr. Johnson', room: 'R102' },
+                    '11:00-12:00': { subject: 'Database Systems', faculty: 'Prof. Wilson', room: 'R103' },
+                    '2:00-3:00': { subject: 'Software Engineering', faculty: 'Dr. Brown', room: 'R104' },
+                    '3:00-4:00': { subject: 'Computer Networks', faculty: 'Dr. Davis', room: 'R105' }
+                },
+                'Tuesday': {
+                    '9:00-10:00': { subject: 'Machine Learning', faculty: 'Dr. Garcia', room: 'R201' },
+                    '10:00-11:00': { subject: 'Web Development', faculty: 'Prof. Miller', room: 'Lab-1' },
+                    '11:00-12:00': { subject: 'Mobile App Dev', faculty: 'Dr. Anderson', room: 'Lab-2' },
+                    '2:00-3:00': { subject: 'Data Mining', faculty: 'Dr. Taylor', room: 'R202' },
+                    '3:00-4:00': { subject: 'AI Fundamentals', faculty: 'Prof. White', room: 'R203' }
+                },
+                'Wednesday': {
+                    '9:00-10:00': { subject: 'Operating Systems', faculty: 'Dr. Martin', room: 'R301' },
+                    '10:00-11:00': { subject: 'Computer Graphics', faculty: 'Prof. Lee', room: 'Lab-3' },
+                    '11:00-12:00': { subject: 'Cybersecurity', faculty: 'Dr. Clark', room: 'R302' },
+                    '2:00-3:00': { subject: 'Cloud Computing', faculty: 'Dr. Lewis', room: 'R303' },
+                    '3:00-4:00': { subject: 'Blockchain Tech', faculty: 'Prof. Walker', room: 'R304' }
+                },
+                'Thursday': {
+                    '9:00-10:00': { subject: 'Discrete Math', faculty: 'Dr. Hall', room: 'R401' },
+                    '10:00-11:00': { subject: 'Statistics', faculty: 'Prof. Young', room: 'R402' },
+                    '11:00-12:00': { subject: 'Linear Algebra', faculty: 'Dr. King', room: 'R403' },
+                    '2:00-3:00': { subject: 'Calculus', faculty: 'Prof. Wright', room: 'R404' },
+                    '3:00-4:00': { subject: 'Probability', faculty: 'Dr. Lopez', room: 'R405' }
+                },
+                'Friday': {
+                    '9:00-10:00': { subject: 'Project Work', faculty: 'All Faculty', room: 'Multiple' },
+                    '10:00-11:00': { subject: 'Seminar', faculty: 'Guest Speaker', room: 'Auditorium' },
+                    '11:00-12:00': { subject: 'Lab Session', faculty: 'Lab Instructor', room: 'All Labs' },
+                    '2:00-3:00': { subject: 'Research Methods', faculty: 'Dr. Rodriguez', room: 'R501' },
+                    '3:00-4:00': { subject: 'Ethics in Tech', faculty: 'Prof. Martinez', room: 'R502' }
+                }
+            };
+
+            const timeSlots = ['9:00-10:00', '10:00-11:00', '11:00-12:00', '12:00-1:00', '2:00-3:00', '3:00-4:00'];
+            const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+
+            container.innerHTML = `
+                <div class="filter-controls">
+                    <div class="filter-group">
+                        <label for="batchFilter">Batch:</label>
+                        <select id="batchFilter">
+                            <option value="all">All Batches</option>
+                            <option value="cs2024">CS 2024</option>
+                            <option value="cs2023">CS 2023</option>
+                            <option value="cs2022">CS 2022</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="semesterFilter">Semester:</label>
+                        <select id="semesterFilter">
+                            <option value="all">All Semesters</option>
+                            <option value="1">Semester 1</option>
+                            <option value="2">Semester 2</option>
+                            <option value="3">Semester 3</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="viewType">View:</label>
+                        <select id="viewType">
+                            <option value="weekly">Weekly View</option>
+                            <option value="daily">Daily View</option>
+                            <option value="faculty">Faculty View</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="timetable-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 120px;">Time</th>
+                                ${days.map(day => `<th>${day}</th>`).join('')}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${timeSlots.map(time => {
+                                if (time === '12:00-1:00') {
+                                    return `
+                                        <tr>
+                                            <td class="time-slot">${time}</td>
+                                            <td colspan="5" style="background: #ffe6e6; color: #d63384; font-weight: 600;">
+                                                🍽️ LUNCH BREAK
+                                            </td>
+                                        </tr>
+                                    `;
+                                }
+                                return `
+                                    <tr>
+                                        <td class="time-slot">${time}</td>
+                                        ${days.map(day => {
+                                            const classInfo = sampleTimetable[day] && sampleTimetable[day][time];
+                                            if (classInfo) {
+                                                return `
+                                                    <td class="class-cell">
+                                                        <span class="subject-name">${classInfo.subject}</span>
+                                                        <span class="faculty-name">👨‍🏫 ${classInfo.faculty}</span>
+                                                        <span class="room-name">🏫 ${classInfo.room}</span>
+                                                    </td>
+                                                `;
+                                            }
+                                            return '<td style="background: #f8f9fa;">-</td>';
+                                        }).join('')}
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="download-section">
+                    <h4 style="margin-bottom: 15px; color: #495057;">
+                        <i class="fas fa-download"></i> Export Options
+                    </h4>
+                    <div class="timetable-actions">
+                        <a href="/download/timetable.xlsx" class="btn btn-primary">
+                            <i class="fas fa-file-excel"></i> Download Excel
+                        </a>
+                        <button class="btn btn-success" onclick="printTimetable()">
+                            <i class="fas fa-print"></i> Print Timetable
+                        </button>
+                        <button class="btn btn-primary" onclick="exportToPDF()">
+                            <i class="fas fa-file-pdf"></i> Export PDF
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Print functionality
+        function printTimetable() {
+            const printWindow = window.open('', '_blank');
+            const timetableHtml = document.querySelector('.timetable-table').outerHTML;
+            
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Class Timetable</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 20px; }
+                        table { width: 100%; border-collapse: collapse; }
+                        th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
+                        th { background-color: #667eea; color: white; }
+                        .subject-name { font-weight: bold; display: block; }
+                        .faculty-name, .room-name { font-size: 12px; display: block; }
+                    </style>
+                </head>
+                <body>
+                    <h1>Class Timetable</h1>
+                    ${timetableHtml}
+                </body>
+                </html>
+            `);
+            
+            printWindow.document.close();
+            setTimeout(() => {
+                printWindow.print();
+                printWindow.close();
+            }, 500);
+        }
+
+        // PDF export functionality
+        function exportToPDF() {
+            alert('PDF export functionality would be implemented with a library like jsPDF or html2pdf');
+        }
+
+        // Drag and drop functionality
+        fileInputs.forEach(input => {
+            const card = input.closest('.file-upload-card');
+            
+            card.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.style.borderColor = '#667eea';
+                this.style.background = '#f8f9ff';
+            });
+            
+            card.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                if (!this.classList.contains('has-file')) {
+                    this.style.borderColor = '#e0e6ed';
+                    this.style.background = '#fafbfc';
+                }
+            });
+            
+            card.addEventListener('drop', function(e) {
+                e.preventDefault();
+                const files = e.dataTransfer.files;
+                if (files.length > 0 && files[0].name.endsWith('.csv')) {
+                    input.files = files;
+                    input.dispatchEvent(new Event('change'));
+                }
+                this.style.borderColor = '#e0e6ed';
+                this.style.background = '#fafbfc';
+            });
+        });
+    </script>
+</body>
+</html>

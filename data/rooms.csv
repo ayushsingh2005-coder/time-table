@@ -1,0 +1,6 @@
+room_id,name,capacity,features
+R1,Auditorium,200,projector
+R2,Lab-A,40,computers
+R3,Class-1,60,projector
+R4,Class-2,30,
+R5,Lab-B,25,computers
